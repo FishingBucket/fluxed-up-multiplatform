@@ -1,5 +1,6 @@
 __all__ = [
     "CommonGatewayClient",
+    "GatewayDispatch",
     "GatewayOp",
     "GatewayPayload",
     "IdentifyInformation",
@@ -16,8 +17,9 @@ from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
 from typing import NewType, NotRequired, TypedDict, cast
 
-from ....models.intents import Intents
-from ....utils.types import JSON
+from fluxed_up.models.intents import Intents
+from fluxed_up.utils.types import JSON
+
 from .client import BaseGatewayClient
 
 GatewayOp = NewType("GatewayOp", int)
@@ -34,7 +36,17 @@ class GatewayPayload(TypedDict):
     t: NotRequired[str]
 
 
-ShardID = NewType("ShardID", str)
+@dataclass(slots=True)
+class GatewayDispatch:
+    """
+    A dispatch through the gateway.
+    """
+
+    type: str
+    d: JSON
+
+
+ShardID = NewType("ShardID", int)
 
 
 @dataclass
@@ -68,7 +80,7 @@ class CommonGatewayClient(BaseGatewayClient):
         auth: str,
         gateway_url: str,
         identify: IdentifyInformation,
-        handle_dispatch: Callable[[GatewayPayload], Coroutine[None, None, None]],
+        handle_dispatch: Callable[[GatewayDispatch], Coroutine[None, None, None]],
     ):
         super().__init__(auth, gateway_url)
         self.identify_info = identify
@@ -238,7 +250,9 @@ class CommonGatewayClient(BaseGatewayClient):
         if dispatch["t"] == "READY":
             self.session_id = cast(dict[str, str], dispatch["d"])["session_id"]
 
-        task = asyncio.create_task(self.handle_dispatch(dispatch))
+        task = asyncio.create_task(
+            self.handle_dispatch(GatewayDispatch(dispatch["t"], dispatch["d"]))
+        )
         self.tasks.append(task)
         task.add_done_callback(lambda t: self.tasks.remove(t))
         task.add_done_callback(lambda t: t.result())

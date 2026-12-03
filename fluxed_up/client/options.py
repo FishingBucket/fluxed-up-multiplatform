@@ -1,4 +1,4 @@
-__all__ = ["CacheOptions", "CacheStrategy"]
+__all__ = ["CacheOptions", "CacheStrategy", "SingleCache"]
 
 from dataclasses import dataclass
 from enum import IntFlag, auto

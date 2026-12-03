@@ -1,10 +1,12 @@
-__all__ = ["ClientGhost"]
+__all__ = ["ClientConfig"]
 
-from ..token import Token
+from typing import Self
+
+from ..events import EventRegistry
 from .options import CacheOptions
 
 
-class ClientGhost:
+class ClientConfig:
     """
     The ghost of a Client to connect and act as an agent on a platform.
 
@@ -16,6 +18,8 @@ class ClientGhost:
 
     def __init__(self, *, cache: CacheOptions = None) -> None:
         self.cache = cache or CacheOptions()
+        self.event_registry: EventRegistry = EventRegistry()
 
-    async def run_async(self, token: Token) -> None:
-        pass
+    def with_events(self, events: EventRegistry) -> Self:
+        self.event_registry = events
+        return self

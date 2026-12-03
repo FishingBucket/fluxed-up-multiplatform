@@ -12,7 +12,7 @@ from aiohttp import (
     WSServerHandshakeError,
 )
 
-from ....exceptions import GenericGatewayException
+from fluxed_up.exceptions import GenericGatewayException
 
 type WebSocket = ClientWebSocketResponse[Literal[True]]
 

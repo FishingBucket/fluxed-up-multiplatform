@@ -3,8 +3,7 @@ __all__ = ["Client"]
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
-from ..token import Token
-from . import ClientGhost
+from .config import ClientConfig
 
 if TYPE_CHECKING:
     from ..exceptions import ResourceNotFound  # noqa # used in docs
@@ -12,7 +11,6 @@ if TYPE_CHECKING:
     from ..models.users import User, UserProfile, UserID
     from ..models.channels.channels import ChannelID, Channel
     from ..models.messages.messages import MessageRef, Message
-    from ..models.session import SessionContext
 
 
 class Client(ABC):
@@ -24,25 +22,7 @@ class Client(ABC):
 
     user: User
     profile: UserProfile
-    client_ghost: ClientGhost
-
-    def __init__(self, client_ghost: ClientGhost, context: SessionContext) -> None:
-        self.client_ghost = client_ghost
-        self.context = context
-
-    @abstractmethod
-    async def run(self, token: Token) -> None:
-        """
-        Runs the client with the given token.
-
-        |coro|
-
-        Parameters
-        ----------
-        token : :class:`Token`
-            The token to run the client with.
-        """
-        raise NotImplementedError
+    config: ClientConfig
 
     @property
     @abstractmethod

@@ -9,7 +9,7 @@ __all__ = [
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..client.client import ConcreteClient
+    from ..client.client import Client
     from ..models.guilds.guilds import Guild
     from ..models.messages.messages import Message
     from ..models.users import User, UserProfile
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 class BaseContext:
     platform: Platform
-    client: ConcreteClient
+    client: Client
 
 
 class OnReadyContext(BaseContext):

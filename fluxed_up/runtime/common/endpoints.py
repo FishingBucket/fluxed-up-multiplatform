@@ -14,7 +14,7 @@ class Endpoints:
     static_media: str
     user_content: str
     invite: str
-    app: list[str]
+    app: str
 
     def __post_init__(self) -> None:
         self.http_api = self.http_api.rstrip("/")
@@ -22,4 +22,4 @@ class Endpoints:
         self.static_media = self.static_media.rstrip("/")
         self.user_content = self.user_content.rstrip("/")
         self.invite = self.invite.rstrip("/")
-        self.app = [url.rstrip("/") for url in self.app]
+        self.app = self.app.rstrip("/")

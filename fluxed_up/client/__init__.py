@@ -1,4 +1,4 @@
 from .client import Client
-from .client_ghost import ClientGhost
+from .config import ClientConfig
 
-__all__ = ["Client", "ClientGhost"]
+__all__ = ["Client", "ClientConfig"]

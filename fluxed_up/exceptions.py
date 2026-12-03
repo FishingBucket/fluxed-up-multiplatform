@@ -5,6 +5,7 @@ __all__ = [
     "GenericHTTPException",
     "GenericNotFound",
     "LibraryUseException",
+    "LimitExceeded",
     "MismatchedPlatforms",
     "MissingPermissions",
     "OperationException",
@@ -57,6 +58,16 @@ class ResourceNotInitialized(LibraryUseException):
     def __init__(self, resource_type: str) -> None:
         super().__init__(
             f"{resource_type} is not initialized and the program cannot continue."
+        )
+
+class LimitExceeded(LibraryUseException):
+    """
+    This exception is raised when a hardcoded limit is exceeded.
+    """
+
+    def __init__(self, resource_type: str, given: int, limit: int) -> None:
+        super().__init__(
+            f"{resource_type} has a limit of {limit}, but instead got {given}."
         )
 
 

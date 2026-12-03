@@ -5,7 +5,7 @@ from typing import cast
 
 from aiohttp import ClientError, ClientResponse, ClientSession, FormData
 
-from ....exceptions import (
+from fluxed_up.exceptions import (
     BadRequest,
     Forbidden,
     GenericHTTPException,
@@ -14,7 +14,8 @@ from ....exceptions import (
     RateLimited,
     Unauthorized,
 )
-from ....utils.types import JSON
+from fluxed_up.utils.types import JSON
+
 from .ratelimit import RateLimiter
 from .route import Route
 
