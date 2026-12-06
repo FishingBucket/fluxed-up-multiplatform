@@ -110,7 +110,7 @@ class FluxerNetClient:
                     "fluxed-up-multiplatform[fluxer]",
                     self.intents,
                     shard_id,
-                    gateway_info["shards"],
+                    shards,
                 ),
                 self.handle_dispatch,
             )
@@ -123,7 +123,7 @@ class FluxerNetClient:
         # start the gateways now
         wait_seconds = 60 / 300  # seconds per identify
         for i, (shard_id, shard) in enumerate(self.gateways.items()):
-            if i % batch == 0:
+            if i % batch == 0 and i != 0:
                 await sleep(wait_seconds * batch)
             task = create_task(shard.handle_loop(), name=f"Shard {shard_id}")
             task.add_done_callback(lambda t: t.result())
