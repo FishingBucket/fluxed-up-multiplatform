@@ -4,6 +4,7 @@ from enum import Enum, auto
 
 
 class Event(Enum):
+    CONNECT = auto()
     READY = auto()
     MESSAGE = auto()
     EDIT = auto()

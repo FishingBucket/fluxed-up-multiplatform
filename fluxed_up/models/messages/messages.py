@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
 from ...utils.metaprog import require_permissions
@@ -116,9 +117,9 @@ class Message(Model, Protocol):
         The content of this message. This may be an empty string.
     author : :class:`User`
         The user that sent this Message.
-    embeds : list[:class:`Embed`]
+    embeds : Sequence[:class:`Embed`]
         A list of :class:`Embed` objects that this Message has.
-    attachments : list[:class:`Attachment`]
+    attachments : Sequence[:class:`Attachment`]
         A list of :class:`Attachment` objects that this Message has.
     """
 
@@ -126,8 +127,8 @@ class Message(Model, Protocol):
     channel_id: ChannelID
     author: User
     content: str
-    embeds: list[Embed]
-    attachments: list[Attachment]
+    embeds: Sequence[Embed]
+    attachments: Sequence[Attachment]
 
     @property
     def ref(self) -> MessageRef:

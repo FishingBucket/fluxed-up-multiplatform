@@ -1,6 +1,6 @@
 __all__ = ["Model"]
 
-from typing import Protocol, runtime_checkable
+from typing import ClassVar, Protocol, runtime_checkable
 
 from ..platform import Platform
 
@@ -11,7 +11,7 @@ class Model(Protocol):
     The basis of a platform model.
     """
 
-    platform: Platform
+    platform: ClassVar[Platform]
 
     def __eq__(self, other: object) -> bool:
         raise NotImplementedError

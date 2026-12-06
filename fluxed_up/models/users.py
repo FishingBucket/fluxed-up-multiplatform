@@ -6,10 +6,10 @@ from .model import Model
 from .snowflake import Snowflake
 
 if TYPE_CHECKING:
-    from ..exceptions import MissingPermissions  # noqa # used in docs
+    from ..exceptions import MissingPermissions, Forbidden  # noqa # used in docs
     from .channels.channels import Channel
 
-__all__ = ["Discriminator", "User", "UserID", "UserProfile"]
+__all__ = ["Discriminator", "User", "UserFlags", "UserID", "UserProfile"]
 
 
 class UserID(Snowflake):
@@ -97,14 +97,14 @@ class UserProfile(Model, Protocol):
         The bio of the :class:`User`.
     pronouns : str
         The pronouns of the :class:`User`.
-    accent_color : :class:`Color`
+    accent_color : :class:`Color` | None
         The color of the accent of the :class:`User`.
     """
 
     id: UserID
     bio: str
     pronouns: str
-    accent_color: Color
+    accent_color: Color | None
 
 
 class User(Model, Protocol):
@@ -184,7 +184,7 @@ class User(Model, Protocol):
 
         Raises
         ------
-        :exc:`MissingPermissions`
+        :exc:`Forbidden`
             If the client cannot access the profile of the User.
         """
         raise NotImplementedError

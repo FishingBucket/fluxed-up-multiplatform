@@ -1,6 +1,7 @@
 __all__ = ["FluxerNetClient"]
 
 import sys
+import time
 from asyncio import Task, create_task, sleep
 from collections.abc import Callable, Coroutine
 from math import ceil
@@ -51,8 +52,8 @@ class FluxerNetClient:
         handle_dispatch: Callable[[GatewayDispatch], Coroutine[None, None, None]],
         intents: Intents,
     ) -> None:
-        self.http: HTTPClient | None = None
-        self.gateways: dict[ShardID, CommonGatewayClient] | None = None
+        self.http: HTTPClient = None  # type: ignore[assignment]
+        self.gateways: dict[ShardID, CommonGatewayClient] = None  # type: ignore[assignment]
         self.gateway_tasks: list[Task[None]] = []
         self.endpoints: Endpoints | None = None
         self.handle_dispatch = handle_dispatch
@@ -120,9 +121,6 @@ class FluxerNetClient:
 
     async def start(self, batch: int = 30) -> None:
         # start the gateways now
-        assert self.gateways
-        assert self.http
-
         wait_seconds = 60 / 300  # seconds per identify
         for i, (shard_id, shard) in enumerate(self.gateways.items()):
             if i % batch == 0:
@@ -130,11 +128,22 @@ class FluxerNetClient:
             task = create_task(shard.handle_loop(), name=f"Shard {shard_id}")
             task.add_done_callback(lambda t: t.result())
             task.add_done_callback(lambda t: self.gateway_tasks.remove(t))
-            self.gateway_tasks.append(
-                task
-            )
+            self.gateway_tasks.append(task)
 
     async def close(self) -> None:
-        assert self.gateways
         for shard in self.gateways.values():
             await shard.close()
+
+    def get_latency(self, shard: ShardID | None = None) -> float:
+        if shard is None:
+            return sum(gateway.latency for gateway in self.gateways.values()) / len(
+                self.gateways
+            )
+        else:
+            return self.gateways[shard].latency
+
+    async def get_http_latency(self) -> float:
+        start = time.perf_counter()
+        await self.http.request(Route(RouteMethod.GET, "/.well-known/fluxer"))
+        end = time.perf_counter()
+        return end - start

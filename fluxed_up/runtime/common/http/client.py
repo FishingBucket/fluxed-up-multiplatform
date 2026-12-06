@@ -17,7 +17,7 @@ from fluxed_up.exceptions import (
 from fluxed_up.utils.types import JSON
 
 from .ratelimit import RateLimiter
-from .route import Route
+from .route import Route, RouteMethod
 
 
 class HTTPClient:
@@ -67,6 +67,13 @@ class HTTPClient:
         return GenericHTTPException(
             response.status, response.reason or "HTTP request failed"
         )
+
+    async def raw_request(self, method: RouteMethod, url: str) -> ClientResponse:
+        session = self.get_session()
+        request_headers = {
+            "User-Agent": self.user_agent,
+        }
+        return await session.request(str(method), url, headers=request_headers)
 
     async def request(
         self,

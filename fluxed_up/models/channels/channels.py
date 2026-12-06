@@ -41,7 +41,6 @@ class ChannelType(Enum):
     PUBLIC_THREAD = 11
     PRIVATE_THREAD = 12
     GUILD_STAGE_VOICE = 13
-    """Discord-specific"""
     GUILD_DIRECTORY = 14
     """Discord-specific"""
     GUILD_FORUM = 15
@@ -98,7 +97,13 @@ class Channel(Model, Protocol):
     def __repr__(self) -> str:
         return f"Channel({self.id!r})"
 
-    @require_permissions(Permissions.VIEW_CHANNEL | Permissions.SEND_MESSAGES)
+    @require_permissions(
+        Permissions.VIEW_CHANNEL
+        | Permissions.SEND_MESSAGES
+        | Permissions.SEND_MESSAGE_IN_THREADS
+        | Permissions.EMBED_LINKS
+        | Permissions.ATTACH_FILES
+    )
     async def send_message(
         self,
         content: str,

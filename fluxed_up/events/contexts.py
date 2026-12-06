@@ -1,11 +1,13 @@
 __all__ = [
     "BaseContext",
+    "OnConnectContext",
     "OnEditContext",
     "OnGuildAvailable",
     "OnMessageContext",
     "OnReadyContext",
 ]
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -16,25 +18,37 @@ if TYPE_CHECKING:
     from ..platform import Platform
 
 
+@dataclass(frozen=True, slots=True)
 class BaseContext:
     platform: Platform
     client: Client
 
 
-class OnReadyContext(BaseContext):
+@dataclass(frozen=True, slots=True)
+class OnConnectContext(BaseContext):
     session_id: str
     user: User
     user_profile: UserProfile
     guilds: list[Guild]
 
 
+@dataclass(frozen=True, slots=True)
+class OnReadyContext(BaseContext):
+    user: User
+    user_profile: UserProfile
+    guild_count: int
+
+
+@dataclass(frozen=True, slots=True)
 class OnMessageContext(BaseContext):
     message: Message
 
 
+@dataclass(frozen=True, slots=True)
 class OnEditContext(BaseContext):
     message: Message
 
 
+@dataclass(frozen=True, slots=True)
 class OnGuildAvailable(BaseContext):
     guild: Guild
