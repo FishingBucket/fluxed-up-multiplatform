@@ -1,31 +1,14 @@
 __all__ = ["FluxerUser", "FluxerUserProfile"]
 
-from typing import NotRequired, TypedDict, cast
 
 from fluxed_up import Channel, Platform
 from fluxed_up.models.users import Discriminator, User, UserFlags, UserID, UserProfile
 from fluxed_up.utils import Color
-from fluxed_up.utils.types import JSONObject
 
 from ...common.http.route import Route, RouteMethod
 from ..client import FluxerClient
+from ..wire_models import WireChannel, WireUser, WireUserProfile, WireUserProfileFull
 from .channels import FluxerChannel
-
-
-class WireUser(TypedDict):
-    id: str
-    username: str
-    discriminator: str
-    global_name: str | None
-    bot: NotRequired[bool]
-    system: NotRequired[bool]
-    flags: int
-
-
-class WireUserProfile(TypedDict):
-    bio: str | None
-    pronouns: str | None
-    accent_color: int | None
 
 
 class FluxerUserProfile(UserProfile):
@@ -93,25 +76,20 @@ class FluxerUser(User):
         return f"FluxerUser({self.id!r}, ...)"
 
     async def get_dm(self) -> Channel:
-        data = await self._client.net_client.http.request(
+        data: WireChannel = await self._client.net_client.http.request(
             Route(RouteMethod.POST, "/users/@me/channels"),
             json={
                 "recipient_id": str(self.id),
             },
         )
-        return FluxerChannel(data, self._client)  # type: ignore[arg-type]
+        return FluxerChannel(data, self._client)
 
     async def get_profile(self) -> UserProfile:
-        data = cast(
-            JSONObject,
-            await self._client.net_client.http.request(
-                Route(
-                    RouteMethod.GET,
-                    "/users/{target_id}/profile",
-                    target_id=str(self.id),
-                )
-            ),
+        data: WireUserProfileFull = await self._client.net_client.http.request(
+            Route(
+                RouteMethod.GET,
+                "/users/{target_id}/profile",
+                target_id=str(self.id),
+            )
         )
-        return FluxerUserProfile(
-            cast(WireUserProfile, data["user_profile"]), self.id, self._client
-        )
+        return FluxerUserProfile(data["user_profile"], self.id, self._client)

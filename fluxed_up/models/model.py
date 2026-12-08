@@ -1,20 +1,22 @@
 __all__ = ["Model"]
 
-from typing import ClassVar, Protocol, runtime_checkable
+from abc import ABC, abstractmethod
+from typing import ClassVar
 
 from ..platform import Platform
 
 
-@runtime_checkable
-class Model(Protocol):
+class Model(ABC):
     """
     The basis of a platform model.
     """
 
     platform: ClassVar[Platform]
 
+    @abstractmethod
     def __eq__(self, other: object) -> bool:
         raise NotImplementedError
 
+    @abstractmethod
     def __repr__(self) -> str:
         raise NotImplementedError

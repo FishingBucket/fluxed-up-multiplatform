@@ -1,5 +1,6 @@
+from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 from ...utils.metaprog import require_permissions
 from ..model import Model
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
     from ..channels import ChannelID
 
 
-__all__ = ["Message", "MessageID", "MessageRef"]
+__all__ = ["Message", "MessageID", "MessageRef", "MyMessage"]
 
 
 class MessageID(Snowflake):
@@ -97,7 +98,7 @@ class MessageRef:
         return self.message.timestamp
 
 
-class Message(Model, Protocol):
+class Message(Model, ABC):
     """
     Represents a message sent on a platform.
 
@@ -130,6 +131,12 @@ class Message(Model, Protocol):
     embeds: Sequence[Embed]
     attachments: Sequence[Attachment]
 
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Message) and self.ref == other.ref
+
+    def __repr__(self) -> str:
+        return f"Message({self.ref!r})"
+
     @property
     def ref(self) -> MessageRef:
         """
@@ -141,6 +148,7 @@ class Message(Model, Protocol):
         return MessageRef(self.id, self.channel_id)
 
     @require_permissions(Permissions.MANAGE_MESSAGES)
+    @abstractmethod
     async def delete(self, *, audit_reason: str | None = None) -> None:
         """
         Deletes this Message.
@@ -157,6 +165,7 @@ class Message(Model, Protocol):
         raise NotImplementedError
 
     @require_permissions(Permissions.PIN_MESSAGES)
+    @abstractmethod
     async def pin(self, *, audit_reason: str | None = None) -> None:
         """
         Pins this Message to the channel.
@@ -173,6 +182,7 @@ class Message(Model, Protocol):
         raise NotImplementedError
 
     @require_permissions(Permissions.PIN_MESSAGES)
+    @abstractmethod
     async def unpin(self, *, audit_reason: str | None = None) -> None:
         """
         Unpins this Message from the channel.
@@ -189,6 +199,7 @@ class Message(Model, Protocol):
         raise NotImplementedError
 
     @require_permissions(Permissions.MANAGE_MESSAGES)
+    @abstractmethod
     async def suppress_embeds(self, *, audit_reason: str | None = None) -> None:
         """
         Suppresses the embeds on this Message.
@@ -205,7 +216,7 @@ class Message(Model, Protocol):
         raise NotImplementedError
 
 
-class MyMessage(Message, Protocol):
+class MyMessage(Message):
     """
     Represents a message sent on a platform by the current client. This class is a :class:`Message`.
 
@@ -217,13 +228,14 @@ class MyMessage(Message, Protocol):
     """
 
     @require_permissions(Permissions.none())
+    @abstractmethod
     async def edit(
         self,
         content: str | None = None,
         *,
-        embeds: list[Embed] | None = None,
-        files: list[File] | None = None,
-    ) -> None:
+        embeds: Sequence[Embed] | None = None,
+        files: Sequence[File] | None = None,
+    ) -> Message:
         """
         Edits this Message. If a parameter is ``None``, then that field is not edited.
 
@@ -236,14 +248,20 @@ class MyMessage(Message, Protocol):
 
         Other Parameters
         ----------------
-        embeds : list[:class:`Embed`], default=[]
+        embeds : Sequence[:class:`Embed`], default=[]
             The embeds of the new Message.
-        files : list[:class:`File`], default=[]
+        files : Sequence[:class:`File`], default=[]
             The files of the new Message.
+
+        Returns
+        -------
+        MyMessage
+            The resulting message from the edit.
         """
         raise NotImplementedError
 
     @require_permissions(Permissions.none())
+    @abstractmethod
     async def delete(self, *, audit_reason: str | None = None) -> None:
         """
         Deletes this Message. Because this is your own message, no permissions are needed.

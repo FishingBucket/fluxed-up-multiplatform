@@ -3,13 +3,26 @@ __all__ = ["FluxerClient"]
 import asyncio
 from asyncio import Task
 
-from fluxed_up import Channel, ChannelID, Guild, GuildID, Message, MessageRef
+from fluxed_up import ChannelID, Guild, GuildID, MessageRef
 from fluxed_up.client import Client
 from fluxed_up.events import BaseContext, Event, EventRegistry
+from fluxed_up.exceptions import GenericNotFound, ResourceNotFound
 from fluxed_up.models.intents import Intents
-from fluxed_up.models.users import User, UserID
-from fluxed_up.runtime.fluxer.event_translator import FluxerEventTranslator
-from fluxed_up.runtime.fluxer.net_client import FluxerNetClient
+from fluxed_up.models.users import UserID
+
+from ..common.http.route import Route, RouteMethod
+from .event_translator import FluxerEventTranslator
+from .models.channels import FluxerChannel
+from .models.guilds import FluxerGuild
+from .models.messages import FluxerMessage
+from .models.users import FluxerUser
+from .net_client import FluxerNetClient
+from .wire_models import (
+    WireChannel,
+    WireGuild,
+    WireMessage,
+    WireUser,
+)
 
 
 class FluxerClient(Client):
@@ -45,16 +58,57 @@ class FluxerClient(Client):
 
     @property
     def guilds(self) -> list[Guild]:
-        pass
+        return []  # todo
 
-    async def get_guild(self, guild_id: GuildID) -> Guild:
-        pass
+    async def get_guild(self, guild_id: GuildID) -> FluxerGuild:
+        try:
+            guild: WireGuild = await self.net_client.http.request(
+                Route(
+                    RouteMethod.GET,
+                    "/guilds/{guild_id}",
+                    guild_id=guild_id,
+                )
+            )
+            return FluxerGuild(guild, self)
+        except GenericNotFound:
+            raise ResourceNotFound("guild", repr(guild_id)) from None
 
-    async def get_channel(self, channel_id: ChannelID) -> Channel:
-        pass
+    async def get_channel(self, channel_id: ChannelID) -> FluxerChannel:
+        try:
+            channel: WireChannel = await self.net_client.http.request(
+                Route(
+                    RouteMethod.GET,
+                    "/channels/{channel_id}",
+                    channel_id=channel_id,
+                )
+            )
+            return FluxerChannel(channel, self)
+        except GenericNotFound:
+            raise ResourceNotFound("channel", repr(channel_id)) from None
 
-    async def get_user(self, user_id: UserID) -> User:
-        pass
+    async def get_user(self, user_id: UserID) -> FluxerUser:
+        try:
+            user: WireUser = await self.net_client.http.request(
+                Route(
+                    RouteMethod.GET,
+                    "/users/{user_id}",
+                    user_id=user_id,
+                )
+            )
+            return FluxerUser(user, self)
+        except GenericNotFound:
+            raise ResourceNotFound("user", repr(user_id)) from None
 
-    async def get_message(self, ref: MessageRef) -> Message:
-        pass
+    async def get_message(self, ref: MessageRef) -> FluxerMessage:
+        try:
+            message: WireMessage = await self.net_client.http.request(
+                Route(
+                    RouteMethod.GET,
+                    "/channels/{channel_id}/messages/{message_id}",
+                    channel_id=ref.channel,
+                    message_id=ref.message,
+                )
+            )
+            return FluxerMessage(message, self)
+        except GenericNotFound:
+            raise ResourceNotFound("message", repr(ref)) from None

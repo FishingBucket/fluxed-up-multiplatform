@@ -1,8 +1,12 @@
 __all__ = ["Guild", "GuildID"]
 
-from typing import TYPE_CHECKING, Protocol
+from abc import abstractmethod
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
+from ...utils.metaprog import require_permissions
 from ..model import Model
+from ..permissions import Permissions
 from ..snowflake import Snowflake
 
 if TYPE_CHECKING:
@@ -19,7 +23,7 @@ class GuildID(Snowflake):
     """
 
 
-class Guild(Model, Protocol):
+class Guild(Model):
     """
     Represents a guild, community, server, etc., on a platform.
 
@@ -37,23 +41,33 @@ class Guild(Model, Protocol):
         The name of this Guild.
     owner_id : :class:`UserID`
         The owner of this Guild.
-    roles : list[:class:`Role`]
+    roles : Sequence[:class:`Role`]
         The roles of this Guild.
-    channels : list[:class:`Channel`]
+    channels : Sequence[:class:`Channel`]
         The channels of this Guild.
     """
 
     id: GuildID
     name: str
     owner_id: UserID
-    roles: list[Role]
-    channels: list[Channel]
+    roles: Sequence[Role]
+    channels: Sequence[Channel]
 
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Guild) and other.id == self.id
+
+    def __repr__(self) -> str:
+        return f"Guild({self.id!r})"
+
+    @require_permissions(Permissions.VIEW_CHANNEL)
+    @abstractmethod
     async def get_channel(self, channel_id: ChannelID) -> Channel:
         """
         Gets a :class:`Channel` from this Guild.
 
         |coro|
+
+        |perms| :enum:mem:`Permissions.VIEW_CHANNEL`
 
         Parameters
         ----------
@@ -76,6 +90,7 @@ class Guild(Model, Protocol):
         """
         raise NotImplementedError
 
+    @abstractmethod
     async def me(self) -> Member:
         """
         Gets your own guild :class:`Member`.
@@ -89,6 +104,7 @@ class Guild(Model, Protocol):
         """
         raise NotImplementedError
 
+    @abstractmethod
     async def get_member(self, user_id: UserID) -> Member:
         """
         Gets a :class:`Member` from this Guild.

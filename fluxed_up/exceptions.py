@@ -97,9 +97,9 @@ class MissingPermissions(OperationException):
     This exception is raised when the client does not have the permissions required to perform a certain action.
     """
 
-    def __init__(self, missing: Permissions) -> None:
+    def __init__(self, required: Permissions) -> None:
         super().__init__(
-            f"The client does not have the permissions required to perform the action. Missing permissions: {', '.join(str(p) for p in missing)}."
+            f"The client does not have the permissions required to perform the action. The required permissions are: {', '.join(str(p) for p in required)}."
         )
 
 

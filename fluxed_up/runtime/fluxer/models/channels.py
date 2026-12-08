@@ -1,6 +1,6 @@
 __all__ = ["FluxerChannel"]
 
-from typing import NotRequired, TypedDict, cast
+from typing import cast
 
 from fluxed_up import (
     Channel,
@@ -9,23 +9,17 @@ from fluxed_up import (
     Embed,
     File,
     GuildID,
-    Message,
+    MessageID,
     Platform,
 )
-from fluxed_up.runtime.common.http.route import Route, RouteMethod
-from fluxed_up.runtime.fluxer.client import FluxerClient
-from fluxed_up.runtime.fluxer.models.messages import FluxerMessage
+from fluxed_up.exceptions import Forbidden, MissingPermissions
+from fluxed_up.utils.metaprog import PERMISSIONS_DICT
 from fluxed_up.utils.types import JSONObject
 
-
-class WireChannel(TypedDict):
-    id: str
-    type: int
-    guild_id: NotRequired[str]
-    name: NotRequired[str]
-    topic: NotRequired[str]
-    position: NotRequired[int]
-    parent_id: NotRequired[str]
+from ...common.http.route import Route, RouteMethod
+from ..client import FluxerClient
+from ..wire_models import WireChannel, WireMessage
+from .messages import FluxerMessage, MyFluxerMessage
 
 
 class FluxerChannel(Channel):
@@ -61,19 +55,13 @@ class FluxerChannel(Channel):
         self.position = data.get("position", 0)
         self.type = ChannelType(data["type"])
 
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, FluxerChannel) and self.id == other.id
-
-    def __repr__(self) -> str:
-        return f"FluxerChannel({self.id!r}, ...)"
-
     async def send_message(
         self,
         content: str,
         *,
         embeds: list[Embed] | None = None,
         files: list[File] | None = None,
-    ) -> Message:
+    ) -> MyFluxerMessage:
         if embeds or files:
             raise NotImplementedError
 
@@ -82,12 +70,28 @@ class FluxerChannel(Channel):
             "nonce": nonce,
             "content": content,
         }
-        data = await self._client.net_client.http.request(
+        data: WireMessage = await self._client.net_client.http.request(
             Route(
                 RouteMethod.POST,
                 "/channels/{channel_id}/messages",
-                channel_id=str(self.id),
+                channel_id=self.id,
             ),
             json=cast(JSONObject, payload),
         )
-        return FluxerMessage(data, self._client)  # type: ignore[arg-type]
+        return MyFluxerMessage(data, self._client)
+
+    async def get_message(self, message_id: MessageID) -> FluxerMessage:
+        try:
+            res: WireMessage = await self._client.net_client.http.request(
+                Route(
+                    RouteMethod.GET,
+                    "/channels/{channel_id}/messages/{message_id}",
+                    channel_id=self.id,
+                    message_id=message_id,
+                )
+            )
+            return FluxerMessage(res, self._client)
+        except Forbidden:
+            raise MissingPermissions(
+                PERMISSIONS_DICT[Channel.get_message, Platform.Fluxer]
+            ) from None

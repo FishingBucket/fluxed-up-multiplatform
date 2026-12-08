@@ -1,7 +1,8 @@
 __all__ = ["Channel", "ChannelID", "ChannelType"]
 
+from abc import abstractmethod
 from enum import Enum
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 from ...utils.metaprog import require_permissions
 from ..model import Model
@@ -13,7 +14,7 @@ if TYPE_CHECKING:
     from ..guilds import GuildID
     from ..messages.embeds import Embed
     from ..messages.files import File
-    from ..messages.messages import Message, MessageID
+    from ..messages.messages import Message, MessageID, MyMessage
 
 
 class ChannelID(Snowflake):
@@ -54,7 +55,7 @@ class ChannelType(Enum):
     """Fluxer-specific"""
 
 
-class Channel(Model, Protocol):
+class Channel(Model):
     """
     Represents a channel or message-able room on a platform.
 
@@ -91,8 +92,8 @@ class Channel(Model, Protocol):
     position: int
     parent_id: ChannelID | None
 
-    def __eq__(self, other: object | Channel) -> bool:
-        return self.id == other.id  # type: ignore[union-attr]
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Channel) and self.id == other.id
 
     def __repr__(self) -> str:
         return f"Channel({self.id!r})"
@@ -104,13 +105,14 @@ class Channel(Model, Protocol):
         | Permissions.EMBED_LINKS
         | Permissions.ATTACH_FILES
     )
+    @abstractmethod
     async def send_message(
         self,
         content: str,
         *,
         embeds: list[Embed] | None = None,
         files: list[File] | None = None,
-    ) -> Message:
+    ) -> MyMessage:
         """
         Sends a message to this Channel.
 
@@ -135,6 +137,7 @@ class Channel(Model, Protocol):
         raise NotImplementedError
 
     @require_permissions(Permissions.VIEW_CHANNEL)
+    @abstractmethod
     async def get_message(self, message_id: MessageID) -> Message:
         """
         Gets a :class:`Message` from this Channel.

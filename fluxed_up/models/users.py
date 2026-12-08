@@ -1,5 +1,6 @@
+from abc import abstractmethod, ABC
 from enum import IntFlag
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 from ..utils import Color
 from .model import Model
@@ -83,7 +84,7 @@ class UserFlags(IntFlag):
     """Discord-specific field"""
 
 
-class UserProfile(Model, Protocol):
+class UserProfile(Model, ABC):
     """
     Represents a user's profile information.
 
@@ -107,7 +108,7 @@ class UserProfile(Model, Protocol):
     accent_color: Color | None
 
 
-class User(Model, Protocol):
+class User(Model):
     """
     Represents a user's most basic information on a platform.
 
@@ -158,6 +159,7 @@ class User(Model, Protocol):
         """
         return self.global_name or self.username
 
+    @abstractmethod
     async def get_dm(self) -> Channel:
         """
         Gets the DM :class:`Channel` with the User.
@@ -171,6 +173,7 @@ class User(Model, Protocol):
         """
         raise NotImplementedError
 
+    @abstractmethod
     async def get_profile(self) -> UserProfile:
         """
         Gets the :class:`UserProfile` associated with the User.

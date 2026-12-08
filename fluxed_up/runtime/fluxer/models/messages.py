@@ -1,42 +1,21 @@
-__all__ = ["FluxerMessage"]
+__all__ = ["FluxerAttachment", "FluxerEmbed", "FluxerMessage", "MyFluxerMessage"]
 
 from collections.abc import Sequence
 from datetime import datetime
-from typing import NotRequired, TypedDict
+from typing import cast
 
-from fluxed_up import Attachment, ChannelID, Embed, Message, MessageID, Platform
+from fluxed_up import Attachment, ChannelID, Embed, File, Message, MessageID, Platform
+from fluxed_up.exceptions import Forbidden, MissingPermissions
+from fluxed_up.models.messages.messages import MyMessage
 from fluxed_up.utils import Color
+from fluxed_up.utils.metaprog import PERMISSIONS_DICT
+from fluxed_up.utils.types import JSONObject
 
-from ...common.http.route import RouteMethod
+from ...common.http.route import Route, RouteMethod
+from ...common.utils import convert_sequence_type
 from ..client import FluxerClient
-from .users import FluxerUser, WireUser  # noqa # i know WireUser isn't in all
-
-
-class WireEmbed(TypedDict):
-    title: NotRequired[str]
-    description: NotRequired[str]
-    url: NotRequired[str]
-    timestamp: NotRequired[str]
-    color: NotRequired[int]
-
-
-class WireMessage(TypedDict):
-    id: str
-    channel_id: str
-    author: WireUser
-    content: str
-    embeds: list[WireEmbed]
-    attachments: list[WireAttachment]
-
-
-class WireAttachment(TypedDict):
-    id: str
-    filename: str
-    title: str | None
-    description: str | None
-    size: int
-    url: str | None
-    expires: str | None
+from ..wire_models import WireAttachment, WireEmbed, WireMessage
+from .users import FluxerUser
 
 
 class FluxerEmbed(Embed):
@@ -150,8 +129,106 @@ class FluxerMessage(Message):
         self.embeds = [FluxerEmbed(e) for e in data["embeds"]]
         self.attachments = [FluxerAttachment(a, client) for a in data["attachments"]]
 
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, FluxerMessage) and self.id == other.id
+    async def delete(self, *, audit_reason: str | None = None) -> None:
+        try:
+            await self._client.net_client.http.request(
+                Route(
+                    RouteMethod.DELETE,
+                    "/channels/{channel_id}/messages/{message_id}",
+                    channel_id=self.channel_id,
+                    message_id=self.id,
+                ),
+                headers={"X-Audit-Log-Reason": audit_reason},
+            )
+        except Forbidden:
+            raise MissingPermissions(
+                PERMISSIONS_DICT[Message.delete, Platform.Fluxer]
+            ) from None
 
-    def __repr__(self) -> str:
-        return f"FluxerMessage({self.ref!r}, ...)"
+    async def pin(self, *, audit_reason: str | None = None) -> None:
+        try:
+            await self._client.net_client.http.request(
+                Route(
+                    RouteMethod.PUT,
+                    "/channels/{channel_id}/pins/{message_id}",
+                    channel_id=self.channel_id,
+                    message_id=self.id,
+                ),
+                headers={"X-Audit-Log-Reason": audit_reason},
+            )
+        except Forbidden:
+            raise MissingPermissions(
+                PERMISSIONS_DICT[Message.pin, Platform.Fluxer]
+            ) from None
+
+    async def unpin(self, *, audit_reason: str | None = None) -> None:
+        try:
+            await self._client.net_client.http.request(
+                Route(
+                    RouteMethod.DELETE,
+                    "/channels/{channel_id}/pins/{message_id}",
+                    channel_id=self.channel_id,
+                    message_id=self.id,
+                ),
+                headers={"X-Audit-Log-Reason": audit_reason},
+            )
+        except Forbidden:
+            raise MissingPermissions(
+                PERMISSIONS_DICT[Message.unpin, Platform.Fluxer]
+            ) from None
+
+    async def suppress_embeds(self, *, audit_reason: str | None = None) -> None:
+        try:
+            await self._client.net_client.http.request(
+                Route(
+                    RouteMethod.PATCH,
+                    "/channels/{channel_id}/messages/{message_id}",
+                    channel_id=self.channel_id,
+                    message_id=self.id,
+                ),
+                json={"flags": 4},
+                headers={"X-Audit-Log-Reason": audit_reason},
+            )
+        except Forbidden:
+            raise MissingPermissions(
+                PERMISSIONS_DICT[Message.suppress_embeds, Platform.Fluxer]
+            ) from None
+
+
+class MyFluxerMessage(FluxerMessage, MyMessage):
+    async def edit(
+        self,
+        content: str | None = None,
+        *,
+        embeds: Sequence[Embed] | None = None,
+        files: Sequence[File] | None = None,
+    ) -> MyFluxerMessage:
+        d: WireMessage = {}  # type: ignore[typeddict-item]
+        if content is not None:
+            d["content"] = content
+        if embeds is not None:
+            converted_embeds = convert_sequence_type(embeds, FluxerEmbed)
+            d["embeds"] = [embed.to_json() for embed in converted_embeds]
+        if files is not None:
+            raise NotImplementedError
+        res: WireMessage = await self._client.net_client.http.request(
+            Route(
+                RouteMethod.PATCH,
+                "/channels/{channel_id}/messages/{message_id}",
+                channel_id=self.channel_id,
+                message_id=self.id,
+            ),
+            json=cast(JSONObject, d),
+        )
+        return MyFluxerMessage(res, self._client)
+
+    async def delete(self, *, audit_reason: str | None = None) -> None:
+        await self._client.net_client.http.request(
+            Route(
+                RouteMethod.DELETE,
+                "/channels/{channel_id}/messages/{message_id}",
+                channel_id=self.channel_id,
+                message_id=self.id,
+            ),
+            headers={"X-Audit-Log-Reason": audit_reason},
+        )

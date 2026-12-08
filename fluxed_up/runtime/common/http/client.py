@@ -75,15 +75,15 @@ class HTTPClient:
         }
         return await session.request(str(method), url, headers=request_headers)
 
-    async def request(
+    async def request[Result = JSON](
         self,
         route: Route,
         *,
         json: JSON = None,
         data: FormData | None = None,
         params: dict[str, str] | None = None,
-        headers: dict[str, str] | None = None,
-    ) -> JSON:
+        headers: dict[str, str | None] | None = None,
+    ) -> Result:
         """
         Makes an HTTP request, respecting the token, ratelimits, and retries.
 
@@ -100,7 +100,7 @@ class HTTPClient:
             The form data to send.
         params : dict[str, str], optional
             The query parameters to send.
-        headers : dict[str, str], optional
+        headers : dict[str, str | None], optional
             Any additional headers to add to the request.
 
         Returns
@@ -115,7 +115,9 @@ class HTTPClient:
             "User-Agent": self.user_agent,
         }
         if headers:
-            request_headers |= headers
+            request_headers |= {
+                k: v for k, v in headers.items() if v
+            }
 
         attempts = 0
         bucket = self.ratelimiter.get_bucket(route)
@@ -137,11 +139,11 @@ class HTTPClient:
                         )
                         if 200 <= response.status < 300:
                             if is_json:
-                                return cast(JSON, await response.json(encoding="utf-8"))
+                                return cast(Result, await response.json(encoding="utf-8"))
                             text = await response.text(encoding="utf-8")
                             if not text:
-                                return None
-                            return text
+                                return cast(Result, None)
+                            return cast(Result, text)
 
                         if response.status == 429:
                             ratelimit_remaining = int(

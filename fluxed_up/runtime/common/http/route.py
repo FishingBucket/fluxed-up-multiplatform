@@ -3,6 +3,8 @@ __all__ = ["Route", "RouteMethod"]
 from enum import Enum
 from urllib import parse
 
+from fluxed_up.utils.types import SupportsStr
+
 
 class RouteMethod(Enum):
     GET = "GET"
@@ -29,12 +31,12 @@ class Route:
         method: RouteMethod,
         path: str,
         base_url: str | None = None,
-        **parameters: str,
+        **parameters: str | SupportsStr,
     ) -> None:
         self.method = method
         self.path = "/" + path.lstrip("/")
         self.base_url = base_url.rstrip("/") if base_url else None
-        self.parameters = parameters
+        self.parameters = {k: str(v) for k, v in parameters.items()}
 
     def url(self, base_url: str | None = None) -> str:
         """
