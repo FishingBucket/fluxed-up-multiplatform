@@ -1,10 +1,9 @@
 __all__ = ["FluxerAttachment", "FluxerEmbed", "FluxerMessage", "MyFluxerMessage"]
 
-from collections.abc import Sequence
 from datetime import datetime
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
-from fluxed_up import Attachment, ChannelID, Embed, File, Message, MessageID, Platform
+from fluxed_up import Attachment, ChannelID, Embed, Message, MessageID, Platform
 from fluxed_up.exceptions import Forbidden, MissingPermissions
 from fluxed_up.models.messages.messages import MyMessage
 from fluxed_up.utils import Color
@@ -13,9 +12,15 @@ from fluxed_up.utils.types import JSONObject
 
 from ...common.http.route import Route, RouteMethod
 from ...common.utils import convert_sequence_type
-from ..client import FluxerClient
-from ..wire_models import WireAttachment, WireEmbed, WireMessage
-from .users import FluxerUser
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from fluxed_up import File
+
+    from ..client import FluxerClient
+    from ..wire_models import WireAttachment, WireEmbed, WireMessage
+    from .users import FluxerUser
 
 
 class FluxerEmbed(Embed):
@@ -119,6 +124,8 @@ class FluxerMessage(Message):
     platform = Platform.Fluxer
 
     def __init__(self, data: WireMessage, client: FluxerClient) -> None:
+        from .users import FluxerUser
+
         self._client = client
         self._raw = data
 

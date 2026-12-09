@@ -3,7 +3,10 @@ __all__ = ["Snowflake"]
 from abc import ABC
 from functools import total_ordering
 
-from ..platform import Platform
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..platform import Platform
 
 
 @total_ordering

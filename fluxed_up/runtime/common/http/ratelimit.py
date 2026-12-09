@@ -2,11 +2,13 @@ __all__ = ["BucketKey", "RateLimiter"]
 
 from abc import ABC, abstractmethod
 from asyncio import Lock, get_running_loop, sleep
-from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import NewType
+from typing import NewType, TYPE_CHECKING
 
-from .route import Route
+
+if TYPE_CHECKING:
+    from .route import Route
+    from collections.abc import AsyncGenerator
 
 BucketKey = NewType("BucketKey", str)
 

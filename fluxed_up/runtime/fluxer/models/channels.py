@@ -1,25 +1,33 @@
 __all__ = ["FluxerChannel"]
 
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from fluxed_up import (
     Channel,
     ChannelID,
     ChannelType,
-    Embed,
-    File,
     GuildID,
-    MessageID,
+    MessageRef,
     Platform,
 )
-from fluxed_up.exceptions import Forbidden, MissingPermissions
-from fluxed_up.utils.metaprog import PERMISSIONS_DICT
+from fluxed_up.exceptions import (
+    GenericNotFound,
+    ResourceNotFound,
+)
 from fluxed_up.utils.types import JSONObject
 
 from ...common.http.route import Route, RouteMethod
-from ..client import FluxerClient
-from ..wire_models import WireChannel, WireMessage
 from .messages import FluxerMessage, MyFluxerMessage
+
+if TYPE_CHECKING:
+    from fluxed_up import (
+        Embed,
+        File,
+        MessageID,
+    )
+
+    from ..client import FluxerClient
+    from ..wire_models import WireChannel, WireMessage
 
 
 class FluxerChannel(Channel):
@@ -91,7 +99,7 @@ class FluxerChannel(Channel):
                 )
             )
             return FluxerMessage(res, self._client)
-        except Forbidden:
-            raise MissingPermissions(
-                PERMISSIONS_DICT[Channel.get_message, Platform.Fluxer]
+        except GenericNotFound:
+            raise ResourceNotFound(
+                "message", repr(MessageRef(message_id, self.id))
             ) from None

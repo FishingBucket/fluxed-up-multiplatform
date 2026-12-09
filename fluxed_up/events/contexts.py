@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..client.client import Client
-    from ..models.guilds.guilds import Guild
+    from ..models.guilds.guilds import Guild, GuildID
     from ..models.messages.messages import Message
     from ..models.users import User, UserProfile
     from ..platform import Platform
@@ -29,7 +29,7 @@ class OnConnectContext(BaseContext):
     session_id: str
     user: User
     user_profile: UserProfile
-    guilds: list[Guild]
+    guilds: list[GuildID]
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +42,7 @@ class OnReadyContext(BaseContext):
 @dataclass(frozen=True, slots=True)
 class OnMessageContext(BaseContext):
     message: Message
+    guild_id: GuildID
 
 
 @dataclass(frozen=True, slots=True)

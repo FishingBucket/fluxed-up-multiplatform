@@ -60,6 +60,7 @@ class ResourceNotInitialized(LibraryUseException):
             f"{resource_type} is not initialized and the program cannot continue."
         )
 
+
 class LimitExceeded(LibraryUseException):
     """
     This exception is raised when a hardcoded limit is exceeded.

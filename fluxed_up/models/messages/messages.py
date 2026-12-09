@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ...utils.metaprog import require_permissions
@@ -8,6 +7,7 @@ from ..permissions import Permissions
 from ..snowflake import Snowflake
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from ...exceptions import MissingPermissions  # noqa # used in docstring
     from ..users import User
     from .attachments import Attachment

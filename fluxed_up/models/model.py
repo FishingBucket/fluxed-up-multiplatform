@@ -1,9 +1,11 @@
 __all__ = ["Model"]
 
 from abc import ABC, abstractmethod
-from typing import ClassVar
+from typing import ClassVar, TYPE_CHECKING
 
-from ..platform import Platform
+
+if TYPE_CHECKING:
+    from ..platform import Platform
 
 
 class Model(ABC):

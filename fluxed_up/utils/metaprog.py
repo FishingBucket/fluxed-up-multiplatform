@@ -1,11 +1,11 @@
 __all__ = ["PERMISSIONS_DICT", "APIFunc", "require_permissions"]
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol, cast
 
-from .. import Platform
+from ..platform import Platform
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from ..models.permissions import Permissions
 
 

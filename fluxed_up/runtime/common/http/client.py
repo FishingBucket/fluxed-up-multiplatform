@@ -1,23 +1,28 @@
 __all__ = ["HTTPClient"]
 
 from asyncio import sleep
-from typing import cast
+from typing import cast, TYPE_CHECKING
 
-from aiohttp import ClientError, ClientResponse, ClientSession, FormData
+from aiohttp import ClientError, ClientSession
 
 from fluxed_up.exceptions import (
     BadRequest,
     Forbidden,
     GenericHTTPException,
     GenericNotFound,
-    OperationException,
     RateLimited,
     Unauthorized,
 )
 from fluxed_up.utils.types import JSON
 
-from .ratelimit import RateLimiter
-from .route import Route, RouteMethod
+
+if TYPE_CHECKING:
+    from .ratelimit import RateLimiter
+    from .route import Route, RouteMethod
+    from fluxed_up.exceptions import (
+        OperationException,
+    )
+    from aiohttp import ClientResponse, FormData
 
 
 class HTTPClient:
@@ -115,9 +120,7 @@ class HTTPClient:
             "User-Agent": self.user_agent,
         }
         if headers:
-            request_headers |= {
-                k: v for k, v in headers.items() if v
-            }
+            request_headers |= {k: v for k, v in headers.items() if v}
 
         attempts = 0
         bucket = self.ratelimiter.get_bucket(route)
@@ -139,7 +142,9 @@ class HTTPClient:
                         )
                         if 200 <= response.status < 300:
                             if is_json:
-                                return cast(Result, await response.json(encoding="utf-8"))
+                                return cast(
+                                    Result, await response.json(encoding="utf-8")
+                                )
                             text = await response.text(encoding="utf-8")
                             if not text:
                                 return cast(Result, None)

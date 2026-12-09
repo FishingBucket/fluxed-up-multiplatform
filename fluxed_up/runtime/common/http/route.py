@@ -3,7 +3,10 @@ __all__ = ["Route", "RouteMethod"]
 from enum import Enum
 from urllib import parse
 
-from fluxed_up.utils.types import SupportsStr
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fluxed_up.utils.types import SupportsStr
 
 
 class RouteMethod(Enum):

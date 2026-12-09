@@ -1,14 +1,14 @@
 __all__ = ["JSON", "JSONObject", "SupportsStr"]
 
 from collections.abc import Mapping, Sequence
-from typing import Protocol, runtime_checkable
+from typing import Protocol, _ProtocolMeta, runtime_checkable
 
 type JSON = Mapping[str, JSON] | Sequence[JSON] | str | int | float | bool | None
 
 type JSONObject = Mapping[str, JSON]
 
 
-class _SupportsStrMeta(type):
+class _SupportsStrMeta(_ProtocolMeta):
     def __instancecheck__(self, instance: object, /) -> bool:
         return (
             isinstance(instance, str)

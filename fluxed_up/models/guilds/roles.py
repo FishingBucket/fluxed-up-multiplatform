@@ -1,6 +1,5 @@
 __all__ = ["Role", "RoleID"]
 
-from abc import ABC
 
 from ..model import Model
 from ..snowflake import Snowflake

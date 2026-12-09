@@ -1,9 +1,6 @@
 __all__ = ["File"]
 
-from io import BytesIO
 from typing import Protocol
-
-from ...platform import Platform
 
 
 class File(Protocol):
@@ -20,4 +17,3 @@ class File(Protocol):
 
     filename: str
     data: bytes
-

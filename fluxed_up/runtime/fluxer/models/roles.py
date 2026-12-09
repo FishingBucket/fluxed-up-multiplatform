@@ -2,9 +2,12 @@ __all__ = ["FluxerRole"]
 
 from fluxed_up import Platform
 from fluxed_up.models.guilds import Role, RoleID
-from fluxed_up.runtime.fluxer.client import FluxerClient
-from fluxed_up.runtime.fluxer.wire_models import WireRole
 from fluxed_up.utils import Color
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fluxed_up.runtime.fluxer.wire_models import WireRole
+    from fluxed_up.runtime.fluxer.client import FluxerClient
 
 
 class FluxerRole(Role):

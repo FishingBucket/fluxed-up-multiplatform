@@ -1,26 +1,35 @@
 __all__ = ["FluxerNetClient"]
 
+import asyncio
 import sys
 import time
-from asyncio import Task, create_task, sleep
-from collections.abc import Callable, Coroutine
+from asyncio import create_task, sleep
 from math import ceil
-from typing import Literal, TypedDict, cast
+from typing import TYPE_CHECKING, Literal, TypedDict, cast
 
-from fluxed_up import Token, __version__
+from fluxed_up import __version__
 from fluxed_up.exceptions import LimitExceeded
-from fluxed_up.models.intents import Intents
 
-from ..common.endpoints import Endpoints
 from ..common.gateway.common_client import (
     CommonGatewayClient,
-    GatewayDispatch,
     IdentifyInformation,
     ShardID,
 )
 from ..common.http.client import HTTPClient
 from ..common.http.route import Route, RouteMethod
 from .http.ratelimit import FluxerRateLimiter
+
+if TYPE_CHECKING:
+    from asyncio import Task
+    from collections.abc import Callable, Coroutine
+
+    from fluxed_up import Token
+    from fluxed_up.models.intents import Intents
+
+    from ..common.endpoints import Endpoints
+    from ..common.gateway.common_client import (
+        GatewayDispatch,
+    )
 
 
 class EndpointsDef(TypedDict):
@@ -49,11 +58,13 @@ class FluxerNetClient:
 
     def __init__(
         self,
-        handle_dispatch: Callable[[GatewayDispatch], Coroutine[None, None, None]],
+        handle_dispatch: Callable[
+            [ShardID, GatewayDispatch], Coroutine[None, None, None]
+        ],
         intents: Intents,
     ) -> None:
         self.http: HTTPClient = None  # type: ignore[assignment]
-        self.gateways: dict[ShardID, CommonGatewayClient] = None  # type: ignore[assignment]
+        self.gateways: dict[ShardID, CommonGatewayClient] = {}
         self.gateway_tasks: list[Task[None]] = []
         self.endpoints: Endpoints | None = None
         self.handle_dispatch = handle_dispatch
@@ -105,14 +116,14 @@ class FluxerNetClient:
             shard_id = ShardID(i)
             shard = CommonGatewayClient(
                 token.get_token(),
-                well_known["endpoints"]["gateway"],
+                well_known["endpoints"]["gateway"] + "?v=1",
                 IdentifyInformation(
                     "fluxed-up-multiplatform[fluxer]",
                     self.intents,
                     shard_id,
                     shards,
                 ),
-                self.handle_dispatch,
+                lambda d: self.handle_dispatch(shard_id, d),
             )
             gateways[shard_id] = shard
 
@@ -129,6 +140,9 @@ class FluxerNetClient:
             task.add_done_callback(lambda t: t.result())
             task.add_done_callback(lambda t: self.gateway_tasks.remove(t))
             self.gateway_tasks.append(task)
+
+    async def gather(self) -> None:
+        await asyncio.gather(*self.gateway_tasks)
 
     async def close(self) -> None:
         for shard in self.gateways.values():

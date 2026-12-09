@@ -50,6 +50,12 @@ target-version = "py314"
 line-ending = "lf"
 docstring-code-format = true
 
+[tool.ruff.lint]
+select = ["TC001", "TC002", "TC003"]
+
+[tool.ruff.lint.flake8-type-checking]
+strict = true
+
 [tool.mypy]
 modules = "fluxed_up"
 follow_untyped_imports = true

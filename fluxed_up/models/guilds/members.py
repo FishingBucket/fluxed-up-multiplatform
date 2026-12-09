@@ -1,10 +1,12 @@
 __all__ = ["Member"]
 
-from abc import ABC
 
 from ..model import Model
-from ..users import UserID
-from .guilds import GuildID
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .guilds import GuildID
+    from ..users import UserID
 
 
 class Member(Model):

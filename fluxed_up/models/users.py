@@ -1,12 +1,12 @@
-from abc import abstractmethod, ABC
+from abc import ABC, abstractmethod
 from enum import IntFlag
 from typing import TYPE_CHECKING
 
-from ..utils import Color
 from .model import Model
 from .snowflake import Snowflake
 
 if TYPE_CHECKING:
+    from ..utils import Color
     from ..exceptions import MissingPermissions, Forbidden  # noqa # used in docs
     from .channels.channels import Channel
 

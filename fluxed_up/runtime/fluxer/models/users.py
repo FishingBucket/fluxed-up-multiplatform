@@ -1,14 +1,18 @@
 __all__ = ["FluxerUser", "FluxerUserProfile"]
 
 
-from fluxed_up import Channel, Platform
+from fluxed_up import Platform
 from fluxed_up.models.users import Discriminator, User, UserFlags, UserID, UserProfile
 from fluxed_up.utils import Color
 
 from ...common.http.route import Route, RouteMethod
-from ..client import FluxerClient
-from ..wire_models import WireChannel, WireUser, WireUserProfile, WireUserProfileFull
 from .channels import FluxerChannel
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..wire_models import WireChannel, WireUser, WireUserProfile, WireUserProfileFull
+    from ..client import FluxerClient
+    from fluxed_up import Channel
 
 
 class FluxerUserProfile(UserProfile):

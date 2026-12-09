@@ -1,7 +1,10 @@
 __all__ = ["FluxerRateLimiter"]
 
 from ...common.http.ratelimit import BucketKey, RateLimiter
-from ...common.http.route import Route
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ...common.http.route import Route
 
 MAJOR_PATHS = (
     "channel_id",

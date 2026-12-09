@@ -12,15 +12,18 @@ import json
 import random
 import sys
 import time
-from asyncio import Task
-from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
-from typing import NewType, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, NewType, NotRequired, TypedDict, cast
 
 from fluxed_up.models.intents import Intents
-from fluxed_up.utils.types import JSON
 
 from .client import BaseGatewayClient
+
+if TYPE_CHECKING:
+    from asyncio import Task
+    from collections.abc import Callable, Coroutine
+
+    from fluxed_up.utils.types import JSON
 
 GatewayOp = NewType("GatewayOp", int)
 

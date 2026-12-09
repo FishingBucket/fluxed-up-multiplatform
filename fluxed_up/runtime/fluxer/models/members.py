@@ -1,10 +1,14 @@
 __all__ = ["FluxerMember"]
 
-from fluxed_up import GuildID, Platform
+from fluxed_up import Platform
 from fluxed_up.models.guilds import Member
 from fluxed_up.models.users import UserID
-from fluxed_up.runtime.fluxer.client import FluxerClient
-from fluxed_up.runtime.fluxer.wire_models import WireMember
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fluxed_up.runtime.fluxer.wire_models import WireMember
+    from fluxed_up.runtime.fluxer.client import FluxerClient
+    from fluxed_up import GuildID
 
 
 class FluxerMember(Member):

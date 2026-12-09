@@ -1,23 +1,24 @@
 __all__ = ["FluxerGuild"]
 
-from collections.abc import Sequence
 
-from fluxed_up import ChannelID, Guild, GuildID, Platform
+from fluxed_up import Guild, GuildID, Platform
 from fluxed_up.exceptions import (
-    Forbidden,
     GenericNotFound,
-    MissingPermissions,
     ResourceNotFound,
 )
 from fluxed_up.models.users import UserID
-from fluxed_up.utils.metaprog import PERMISSIONS_DICT
 
 from ...common.http.route import Route, RouteMethod
-from ..client import FluxerClient
-from ..wire_models import WireChannel, WireGuild, WireMember
 from .channels import FluxerChannel
 from .members import FluxerMember
 from .roles import FluxerRole
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..wire_models import WireGuild, WireMember
+    from ..client import FluxerClient
+    from fluxed_up import ChannelID
+    from collections.abc import Sequence
 
 
 class FluxerGuild(Guild):
@@ -40,7 +41,7 @@ class FluxerGuild(Guild):
         self.channels = [FluxerChannel(channel, client) for channel in data["channels"]]
 
     async def get_channel(self, channel_id: ChannelID) -> FluxerChannel:
-        return await self._client.get_channel(channel_id)
+        return await self._client.get_channel(channel_id)  # type: ignore[return-value]
 
     async def me(self) -> FluxerMember:
         member: WireMember = await self._client.net_client.http.request(

@@ -3,9 +3,9 @@ __all__ = ["Client"]
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
-from .config import ClientConfig
 
 if TYPE_CHECKING:
+    from .config import ClientConfig
     from ..exceptions import ResourceNotFound  # noqa # used in docs
     from ..models.guilds.guilds import Guild, GuildID
     from ..models.users import User, UserProfile, UserID
